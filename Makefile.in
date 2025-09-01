@@ -1,0 +1,62 @@
+PREFIX ?= @__PREFIX__@
+LIBDIR ?= @__LIBDIR__@
+DATADIR ?= @__DATADIR__@
+DOCDIR ?= @__DOCDIR__@
+INFODIR ?= @__INFODIR__@
+VERSION ?= @__VERSION__@
+NAME ?= @__NAME__@
+GUILE_SITE ?= @__GUILE-SITE__@
+GUILE_CCACHE ?= @__GUILE-CCACHE__@
+
+SOURCES = src/ninja/util.scm src/ninja/build.scm src/ninja/rule.scm src/ninja/variable.scm
+OBJECTS = src/ninja/util.go src/ninja/build.go src/ninja/rule.go src/ninja/variable.go
+
+.PHONY: all default clean install uninstall distclean
+
+default: all
+all: src/ninja/util.go src/ninja/build.go src/ninja/rule.go src/ninja/variable.go
+
+clean:
+	@-rm -f $(OBJECTS)
+	@echo -e CLEAN src/ninja/*.go
+
+distclean: clean
+	@-rm -f Makefile
+	@echo -e CLEAN Makefile
+	@echo -e you must rerun ./configure to regenerate the Makefile
+
+src/ninja/util.go: src/ninja/util.scm
+	@guild compile -L src -O2 $^ -o $@ 1>/dev/null
+	@echo -e GUILD  $@
+
+src/ninja/build.go: src/ninja/build.scm
+	@guild compile -L src -O2 $^ -o $@ 1>/dev/null
+	@echo -e GUILD  $@
+
+src/ninja/rule.go: src/ninja/rule.scm
+	@guild compile -L src -O2 $^ -o $@ 1>/dev/null
+	@echo -e GUILD  $@
+
+src/ninja/variable.go: src/ninja/variable.scm
+	@guild compile -L src -O2 $^ -o $@ 1>/dev/null
+	@echo -e GUILD  $@
+
+install: $(OBJECTS)
+	@install -dm 755 $(DESTDIR)$(GUILE_SITE)/ninja
+	@echo -e INSTALL  $(DESTDIR)$(GUILE_SITE)/ninja
+	@install -dm 755 $(DESTDIR)$(GUILE_CCACHE)/ninja
+	@echo -e INSTALL  $(DESTDIR)$(GUILE_CCACHE)/ninja
+	@install -m 644 $(SOURCES) -t $(DESTDIR)$(GUILE_SITE)/ninja
+	@echo -e INSTALL src/ninja/*.scm
+	@install -m 644 $(OBJECTS) -t $(DESTDIR)$(GUILE_CCACHE)/ninja
+	@echo -e INSTALL src/ninja/*.go
+
+uninstall:
+	@-rm -f $(DESTDIR)$(GUILE_SITE)/ninja/*.scm
+	@echo -e UNINSTALL $(DESTDIR)$(GUILE_SITE)/ninja/*.scm
+	@-rmdir $(DESTDIR)$(GUILE_SITE)/ninja
+	@echo -e UNINSTALL $(DESTDIR)$(GUILE_SITE)/ninja
+	@-rm -f $(DESTDIR)$(GUILE_CCACHE)/ninja/*.go
+	@echo -e UNINSTALL $(DESTDIR)$(GUILE_CCACHE)/ninja/*.go
+	@-rmdir $(DESTDIR)$(GUILE_CCACHE)/ninja
+	@echo -e UNINSTALL $(DESTDIR)$(GUILE_CCACHE)/ninja

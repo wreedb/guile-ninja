@@ -2,3 +2,4 @@
 .hg/
 *.hg*
 *.go
+Makefile
