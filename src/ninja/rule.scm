@@ -2,7 +2,7 @@
   #:use-module (ice-9 format)
   #:export (ninja:rule))
 
-(define* (ninja:rule name command #:key (desc #f) (deps #f))
+(define* (ninja:rule #:key (name #t) (command #t) (desc #f) (deps #f))
   (format #t "rule ~a~%" name)
   (format #t "  command = ~a~%" command)
   (when desc

@@ -23,9 +23,12 @@
 (ninja:var "PREFIX" "/usr")
 (ninja:var "GUILD" "guild")
 
-(ninja:rule "guild" "guild compile -L src -O2 ${in} -o ${out} >/dev/null 2>&1")
+(ninja:rule
+  #:name "guild"
+  #:command "guild compile -L src -O2 ${in} -o ${out} >/dev/null 2>&1"
+  #:desc "GUILE ${name}")
 
 (map
   (lambda (g)
     (let ((guile-object (string-replace-substring g ".scm" ".go")))
-      (ninja:build (list guile-object) "guild" #:inputs (list g)))) sources)
+      (ninja:build (list guile-object) "guild" #:inputs (list g) #:variables (list (cons "name" (car (last-pair (string-split guile-object #\/)))))))) sources)
