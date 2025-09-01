@@ -11,7 +11,7 @@ GUILE_CCACHE ?= @__GUILE-CCACHE__@
 SOURCES = src/ninja/util.scm src/ninja/build.scm src/ninja/rule.scm src/ninja/variable.scm
 OBJECTS = src/ninja/util.go src/ninja/build.go src/ninja/rule.go src/ninja/variable.go
 
-.PHONY: all default clean install uninstall distclean
+.PHONY: all default clean install uninstall distclean check
 
 default: all
 all: src/ninja/util.go src/ninja/build.go src/ninja/rule.go src/ninja/variable.go
@@ -60,3 +60,6 @@ uninstall:
 	@echo -e UNINSTALL $(DESTDIR)$(GUILE_CCACHE)/ninja/*.go
 	@-rmdir $(DESTDIR)$(GUILE_CCACHE)/ninja
 	@echo -e UNINSTALL $(DESTDIR)$(GUILE_CCACHE)/ninja
+
+check:
+	@true
