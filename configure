@@ -10,6 +10,8 @@
 (define cat string-append)
 (define ar assoc-ref)
 
+(define program-version "")
+
 (define opt-spec
   '((prefix (value #t))
     (guile-site (value #t))
@@ -30,6 +32,13 @@
 (define parsed-options (getopt-long cmdline opt-spec))
 (define script-name
   (basename (list-ref (command-line) 0)))
+
+(when (file-exists? "version")
+  (set! program-version
+    (let* ((handle (open-input-file "version"))
+           (contents (read-string handle)))
+      (close-input-port handle)
+      (string-trim-right contents))))
 
 (define (usage-msg)
   (display "USAGE: ./configure [OPTIONS...]\n")
@@ -134,8 +143,9 @@
     (assoc-set! option-alist 'sitedir o-site))
   (when o-ccache
     (assoc-set! option-alist 'ccachedir o-ccache))
-  (when o-version
-    (assoc-set! option-alist 'version o-version))))
+  (if o-version
+    (begin (assoc-set! option-alist 'version o-version))
+    (begin (assoc-set! option-alist 'version program-version)))))
 
 (if (file-exists? "Makefile")
   (delete-file "Makefile"))
