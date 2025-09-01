@@ -1,0 +1,8 @@
+PREFIX = /usr
+GUILD = guild
+rule guild
+  command = guild compile -L src -O2 ${in} -o ${out} >/dev/null 2>&1
+build src/ninja/rule.go: guild src/ninja/rule.scm
+build src/ninja/build.go: guild src/ninja/build.scm
+build src/ninja/variable.go: guild src/ninja/variable.scm
+build src/ninja.go: guild src/ninja.scm

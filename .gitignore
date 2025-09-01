@@ -1,0 +1,4 @@
+.ninja_log
+.hg/
+*.hg*
+*.go

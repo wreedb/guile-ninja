@@ -1,0 +1,56 @@
+#!/usr/bin/env -S guile --no-auto-compile
+;; vim:ft=scheme
+!#
+
+(set! %load-path (cons (string-append (getenv "PWD") "/src") %load-path))
+
+(use-modules (ninja)
+             (ninja rule)
+             (ninja build)
+             (ninja variable))
+
+(ninja:var "PREFIX" "/usr")
+
+(ninja:rule "guild" "guild compile -L src -O2 ${infile} -o ${outfile} >/dev/null 2>&1" #:desc "GUILD ${name}")
+
+(ninja:rule "clean" "rm -f ${path}" #:desc "CLEAN ${name}")
+
+(define sources
+  (list (list (cons 'name "build.go")
+              (cons 'infile "src/ninja/build.scm")
+              (cons 'outfile "src/ninja/build.go"))
+        (list (cons 'name "variable.go")
+              (cons 'infile "src/ninja/variable.scm")
+              (cons 'outfile "src/ninja/variable.go"))
+        (list (cons 'name "rule.go")
+              (cons 'infile "src/ninja/rule.scm")
+              (cons 'outfile "src/ninja/rule.go"))
+        (list (cons 'name "ninja.go")
+              (cons 'infile "src/ninja.scm")
+              (cons 'outfile "src/ninja.go"))))
+
+
+(define all:build '())
+(define all:clean '())
+
+(for-each
+  (lambda (src)
+    (let ((name (assoc-ref src 'name))
+          (infile (assoc-ref src 'infile))
+          (outfile (assoc-ref src 'outfile)))
+      (set! all:build (cons outfile all:build))
+      (set! all:clean (cons (string-append "clean-" name) all:clean))
+      (ninja:build (list outfile) "guild"
+        #:variables (list (cons "outfile" outfile)
+                          (cons "infile" infile)
+                          (cons "name" name)))
+      (ninja:build (list (string-append "clean-" name)) "clean"
+        #:variables (list (cons "path" outfile)
+                          (cons "name" name))))) sources)
+
+(newline)
+
+(ninja:build (list "clean") "phony" #:inputs all:clean)
+(ninja:build (list "all") "phony" #:inputs all:build)
+
+(ninja:default "all")
